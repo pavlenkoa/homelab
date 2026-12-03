@@ -78,8 +78,8 @@ Scenes are stored on each bulb's firmware, indexed by `(group_id, scene_id)`. Th
 |----------|------|-------|------------|------------|----------|
 | 1 | reading_presence | 2890K (color_temp: 345) | 254 | 1.5s | Presence sensor on |
 | 2 | red_presence | xy 0.69/0.31 | 254 | 1.5s | Presence sensor on |
-| 3 | reading_transition | 2890K (color_temp: 345) | 254 | 30s | Time-based transition (sunset, 06:00/09:00) |
-| 4 | red_transition | xy 0.69/0.31 | 254 | 30s | Time-based transition (22:00) |
+| 3 | reading_transition | 2890K (color_temp: 345) | 254 | 30s | Time-based transition (sunset, 06:00/10:00) |
+| 4 | red_transition | xy 0.69/0.31 | 254 | 30s | Time-based transition (23:00) |
 | 5 | reading_toggle | 2890K (color_temp: 345) | 1 | 0s | Knob/button toggle on — daytime (sun elevation ≥ 3°) |
 | 6 | red_toggle | xy 0.69/0.31 | 1 | 0s | Knob/button toggle on (night) |
 | 7 | red_dim_presence | xy 0.69/0.31 | 102 | 1.5s | Dim red (40%) for presence in late-night windows (hallway 00-07, bathroom 02-07) |
@@ -132,13 +132,13 @@ Defined in `configuration.yaml`. On toggle-on, brightness fades to the helper va
 ```
 06:00  ──── Reading mode (2890K, warm white) ────  Sunset
                                                       │
-Sunset ──── Reading mode continues ───────────── 22:00
+Sunset ──── Reading mode continues ───────────── 23:00
                                                       │
-22:00  ──── Red mode (xy 0.69/0.31) ─────────── 00:00
+23:00  ──── Red mode (xy 0.69/0.31) ─────────── 00:00
                                                       │
 00:00  ──── Red dim 45% (brightness 115) ─────── 02:00
                                                       │
-00:00  ──── Bedroom blackout (no lights) ─────── 09:00
+00:00  ──── Bedroom blackout (no lights) ─────── 10:00
 ```
 
 ## Automations
@@ -170,11 +170,11 @@ Handles all knob actions for living room via group MQTT topic:
 
 | Action | Time | Result |
 |--------|------|--------|
-| Toggle (lights off) | 06:00–22:00 | scene_recall 5 (reading_toggle) → brightness fade-in 0.5s |
-| Toggle (lights off) | 22:00–06:00 | scene_recall 6 (red_toggle) → brightness fade-in 0.5s |
+| Toggle (lights off) | 06:00–23:00 | scene_recall 5 (reading_toggle) → brightness fade-in 0.5s |
+| Toggle (lights off) | 23:00–06:00 | scene_recall 6 (red_toggle) → brightness fade-in 0.5s |
 | Toggle (lights on) | any | `{"state": "OFF", "transition": 0.5}` via group topic |
-| Rotation up (lights off) | 06:00–22:00 | scene_recall 5 → climb brightness from zero |
-| Rotation up (lights off) | 22:00–06:00 | scene_recall 6 → climb brightness from zero |
+| Rotation up (lights off) | 06:00–23:00 | scene_recall 5 → climb brightness from zero |
+| Rotation up (lights off) | 23:00–06:00 | scene_recall 6 → climb brightness from zero |
 | Rotation up (lights on) | any | `{"brightness": X, "transition": 0.3}` via group topic (absolute value, scaled step) |
 | Rotation down (lights on) | any | `{"brightness": X, "transition": 0.3}` via group topic. Dims to off when brightness ≤ 2 (sends OFF with 0.5s fade, helper retains last value). |
 | Long press (hue_move) | any | Toggle between reading (2890K) and red (0.69/0.31) via group topic |
@@ -195,7 +195,7 @@ Handles all knob actions for living room via group MQTT topic:
 Same as living room but:
 - Uses Bedroom Knob MQTT topic
 - Uses Bedroom Lights group topic
-- Time boundary is 09:00 (not 06:00) — aligned with blackout window
+- Time boundary is 10:00 (not 06:00) — aligned with blackout window
 - Checks `light.bedroom_light_1` for state
 - Uses `input_number.bedroom_brightness` helper for brightness tracking
 
@@ -211,11 +211,11 @@ All living room presence rules use `binary_sensor.anyone_home` (template sensor 
 
 **ID:** `living_room_sunset_reading` — At sunset, if `anyone_home` → scene_recall 10 (evening_reading_transition) via group topic.
 
-**ID:** `living_room_arrival` — When any tracker (Andrii, Tania, mom) changes to home, living lights are off and sun elevation < 3° → scene_recall 9 (evening reading) 06:00–22:00, scene_recall 2 (red_presence) 22:00–00:00, scene_recall 2 + dim to 115 otherwise. Elevation threshold (vs fixed sunset offset) adapts to season automatically. Trackers are router-based (MikroTik integration, by MAC); the entities are disabled by default when newly discovered and must be enabled/renamed manually.
+**ID:** `living_room_arrival` — When any tracker (Andrii, Tania, mom) changes to home, living lights are off and sun elevation < 3° → scene_recall 9 (evening reading) 06:00–23:00, scene_recall 2 (red_presence) 23:00–00:00, scene_recall 2 + dim to 115 otherwise. Elevation threshold (vs fixed sunset offset) adapts to season automatically. Trackers are router-based (MikroTik integration, by MAC); the entities are disabled by default when newly discovered and must be enabled/renamed manually.
 
 **ID:** `living_room_departure` — When `anyone_home` has been `off` for 5 minutes and living lights are on → OFF with 3s fade. The 5-min debounce is the sole safeguard against quick walks (the router flips a tracker to not_home within seconds of Wi-Fi loss).
 
-**ID:** `living_room_red_mode` — At 22:00, if living lights on → scene_recall 4 (red_transition) via group topic.
+**ID:** `living_room_red_mode` — At 23:00, if living lights on → scene_recall 4 (red_transition) via group topic.
 
 **ID:** `living_room_morning_reading` — At 06:00, if living lights on → scene_recall 3 (reading_transition) via group topic. Transitions already-on lights from red to reading.
 
@@ -224,10 +224,10 @@ All living room presence rules use `binary_sensor.anyone_home` (template sensor 
 
 | Trigger | Time | Action |
 |---------|------|--------|
-| Presence ON | 06:00–22:00 | scene_recall 1 (reading_presence, 1.5s) via group topic |
-| Presence ON | 22:00–02:00 | scene_recall 2 (red_presence, 1.5s) |
+| Presence ON | 06:00–23:00 | scene_recall 1 (reading_presence, 1.5s) via group topic |
+| Presence ON | 23:00–02:00 | scene_recall 2 (red_presence, 1.5s) |
 | Presence ON | 02:00–06:00 | scene_recall 7 (red_dim_presence, 40% brightness, 1.5s) |
-| 22:00 hits | if presence ON | scene_recall 4 (red_transition, 30s) |
+| 23:00 hits | if presence ON | scene_recall 4 (red_transition, 30s) |
 | 02:00 hits | if presence ON | scene_recall 8 (red_dim_transition, 40%, 30s) |
 | 06:00 hits | if presence ON | scene_recall 3 (reading_transition, 30s) |
 | Presence OFF | any | `{"state": "OFF", "transition": 3}` via group topic (3s fade) |
@@ -248,10 +248,10 @@ Same schedule as bathroom but the dim window starts at 00:00 (not 02:00):
 
 | Trigger | Time | Action |
 |---------|------|--------|
-| Presence ON | 06:00–22:00 | scene_recall 1 |
-| Presence ON | 22:00–00:00 | scene_recall 2 |
+| Presence ON | 06:00–23:00 | scene_recall 1 |
+| Presence ON | 23:00–00:00 | scene_recall 2 |
 | Presence ON | 00:00–06:00 | scene_recall 7 (dim 40%) |
-| 22:00 hits | if presence ON | scene_recall 4 |
+| 23:00 hits | if presence ON | scene_recall 4 |
 | 00:00 hits | if presence ON | scene_recall 8 (dim 40%) |
 | 06:00 hits | if presence ON | scene_recall 3 |
 | Presence OFF | any | `{"state": "OFF", "transition": 3}` |
@@ -261,12 +261,12 @@ Same schedule as bathroom but the dim window starts at 00:00 (not 02:00):
 
 Same as bathroom but:
 - Uses Bedroom Sensor instead of Bathroom Sensor
-- **Blackout period 00:00–09:00** — entire automation has condition `after: 09:00, before: 00:00`
-- Time triggers are 22:00 and 09:00 (not 06:00)
+- **Blackout period 00:00–10:00** — entire automation has condition `after: 10:00, before: 00:00`
+- Time triggers are 23:00 and 10:00 (not 06:00)
 - Uses Bedroom Lights group topic
 - Presence-OFF fades over 3s via group topic payload `{"state": "OFF", "transition": 3}`
 
-During the blackout window (00:00–09:00), the `bedroom_knob` automation handles manual knob presses — it always recalls scene 6 (red_toggle) in that period.
+During the blackout window (00:00–10:00), the `bedroom_knob` automation handles manual knob presses — it always recalls scene 6 (red_toggle) in that period.
 
 ### Late Night Dim
 **ID:** `late_night_dim` — At 00:00, if living room or bedroom lights are on → dim to 45% brightness (115/255) with 30s transition via group MQTT topics. Aligns with bedroom sensor blackout window start.

@@ -40,7 +40,7 @@
     - conditions:
       - condition: time
         after: '06:00:00'
-        before: '22:00:00'
+        before: '23:00:00'
       sequence:
       - action: mqtt.publish
         data:
@@ -48,7 +48,7 @@
           payload: '{"scene_recall": 9}'
     - conditions:
       - condition: time
-        after: '22:00:00'
+        after: '23:00:00'
         before: '00:00:00'
       sequence:
       - action: mqtt.publish
@@ -87,11 +87,11 @@
       payload: '{"state": "OFF", "transition": 3}'
   mode: single
 - id: living_room_red_mode
-  alias: Living Room - 22:00 Red Mode
-  description: Living lights transition to red at 22:00 via Zigbee scene, only if on.
+  alias: Living Room - 23:00 Red Mode
+  description: Living lights transition to red at 23:00 via Zigbee scene, only if on.
   triggers:
   - platform: time
-    at: '22:00:00'
+    at: '23:00:00'
   conditions:
   - condition: state
     entity_id: light.living_room_lights
@@ -204,7 +204,7 @@
         - conditions:
           - condition: time
             after: 06:00:00
-            before: '22:00:00'
+            before: '23:00:00'
           sequence:
           - action: mqtt.publish
             data:
@@ -241,7 +241,7 @@
         - conditions:
           - condition: time
             after: 06:00:00
-            before: '22:00:00'
+            before: '23:00:00'
           sequence:
           - action: mqtt.publish
             data:
@@ -361,8 +361,8 @@
       - choose:
         - conditions:
           - condition: time
-            after: 09:00:00
-            before: '22:00:00'
+            after: '10:00:00'
+            before: '23:00:00'
           sequence:
           - action: mqtt.publish
             data:
@@ -398,8 +398,8 @@
       - choose:
         - conditions:
           - condition: time
-            after: 09:00:00
-            before: '22:00:00'
+            after: '10:00:00'
+            before: '23:00:00'
           sequence:
           - action: mqtt.publish
             data:
@@ -483,7 +483,7 @@
   mode: restart
 - id: bathroom_presence
   alias: Bathroom - Presence
-  description: 'Bathroom lights via Zigbee scenes. 07-22 reading, 22-02 red, 02-07
+  description: 'Bathroom lights via Zigbee scenes. 07-23 reading, 23-02 red, 02-07
     red dim 40%. Scenes 1/2/7: 1.5s fade. Scenes 3/4/8: 30s for time transitions.'
   triggers:
   - trigger: state
@@ -495,8 +495,8 @@
     to: 'off'
     id: presence_off
   - trigger: time
-    at: '22:00:00'
-    id: time_22
+    at: '23:00:00'
+    id: time_23
   - trigger: time
     at: '02:00:00'
     id: time_02
@@ -510,7 +510,7 @@
         id: presence_on
       - condition: time
         after: 07:00:00
-        before: '22:00:00'
+        before: '23:00:00'
       sequence:
       - action: mqtt.publish
         data:
@@ -537,7 +537,7 @@
           payload: '{"scene_recall": 2}'
     - conditions:
       - condition: trigger
-        id: time_22
+        id: time_23
       - condition: state
         entity_id: binary_sensor.bathroom_sensor_presence
         state: 'on'
@@ -579,7 +579,7 @@
   mode: single
 - id: hallway_presence
   alias: Hallway - Presence
-  description: 'Hallway lights via Zigbee scenes. 07-22 reading, 22-00 red, 00-07
+  description: 'Hallway lights via Zigbee scenes. 07-23 reading, 23-00 red, 00-07
     red dim 40%. Scenes 1/2/7: 1.5s fade. Scenes 3/4/8: 30s for time transitions.'
   triggers:
   - trigger: state
@@ -591,8 +591,8 @@
     to: 'off'
     id: presence_off
   - trigger: time
-    at: '22:00:00'
-    id: time_22
+    at: '23:00:00'
+    id: time_23
   - trigger: time
     at: '00:00:00'
     id: time_00
@@ -606,7 +606,7 @@
         id: presence_on
       - condition: time
         after: 07:00:00
-        before: '22:00:00'
+        before: '23:00:00'
       sequence:
       - action: mqtt.publish
         data:
@@ -633,7 +633,7 @@
           payload: '{"scene_recall": 2}'
     - conditions:
       - condition: trigger
-        id: time_22
+        id: time_23
       - condition: state
         entity_id: binary_sensor.hallway_sensor_presence
         state: 'on'
@@ -675,7 +675,7 @@
   mode: single
 - id: bedroom_presence
   alias: Bedroom - Presence
-  description: 'Bedroom lights via Zigbee scenes. Does nothing 00:00-09:00. Scene
+  description: 'Bedroom lights via Zigbee scenes. Does nothing 00:00-10:00. Scene
     1/2: 1.5s fade. Scene 3/4: 30s fade for time transitions.'
   triggers:
   - trigger: state
@@ -687,14 +687,14 @@
     to: 'off'
     id: presence_off
   - trigger: time
-    at: '22:00:00'
-    id: time_22
+    at: '23:00:00'
+    id: time_23
   - trigger: time
-    at: 09:00:00
-    id: time_09
+    at: '10:00:00'
+    id: time_10
   conditions:
   - condition: time
-    after: 09:00:00
+    after: '10:00:00'
     before: 00:00:00
   actions:
   - choose:
@@ -702,8 +702,8 @@
       - condition: trigger
         id: presence_on
       - condition: time
-        after: 09:00:00
-        before: '22:00:00'
+        after: '10:00:00'
+        before: '23:00:00'
       sequence:
       - action: mqtt.publish
         data:
@@ -719,7 +719,7 @@
           payload: '{"scene_recall": 2}'
     - conditions:
       - condition: trigger
-        id: time_22
+        id: time_23
       - condition: state
         entity_id: binary_sensor.bedroom_sensor_presence
         state: 'on'
@@ -730,7 +730,7 @@
           payload: '{"scene_recall": 4}'
     - conditions:
       - condition: trigger
-        id: time_09
+        id: time_10
       - condition: state
         entity_id: binary_sensor.bedroom_sensor_presence
         state: 'on'
