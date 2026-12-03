@@ -814,7 +814,7 @@
   variables:
     action: "{{ trigger.payload_json.action | default('', true) }}"
     side: "{{ trigger.payload_json.side | int(0) }}"
-    angle: "{{ trigger.payload_json.action_angle | float(0) }}"
+    angle: "{{ trigger.payload_json.action_angle | default(0) | float(0) }}"
   actions:
   - choose:
     - conditions: "{{ action in ['flip90','flip180'] and side == 1 }}"
