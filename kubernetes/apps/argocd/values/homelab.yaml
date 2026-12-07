@@ -20,7 +20,7 @@ argo-cd:
             restartPolicy: Never
             containers:
             - name: create-app-of-apps
-              image: bitnami/kubectl:latest@sha256:ae71f848f057a71029d092e98548cabf7cd17b11da0adad0a8f4145a9c87c830
+              image: bitnami/kubectl:latest@sha256:dcd171e373cc4d94003388f7f63aa95a67ec17aef68cdb65f122ee324d72da3f
               command:
               - /bin/sh
               - -c
