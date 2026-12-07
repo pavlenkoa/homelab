@@ -6,11 +6,11 @@ appVersion: "4.39.20"
 
 dependencies:
 - name: authelia
-  version: "0.11.22"
+  version: "0.11.23"
   repository: "https://charts.authelia.com"
   condition: upstream.enabled
 - name: redis
-  version: "28.3.12"
+  version: "28.3.17"
   repository: "https://charts.bitnami.com/bitnami"
 - name: common
   version: "0.1.0"
