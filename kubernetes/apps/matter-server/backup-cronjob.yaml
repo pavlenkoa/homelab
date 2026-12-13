@@ -1,0 +1,96 @@
+# Daily backup of the Matter fabric (the keys that control paired devices) to
+# iCloud Drive/Backups/matter-server. Losing it means re-pairing every device.
+# The data lives on the Pi and iCloud is only reachable from macmini, so this job
+# streams it over kubectl exec. Keeps the 14 newest archives.
+# Restore: scale matter-server to 0, extract into /var/lib/matter-server on the Pi,
+# keep ownership 1000:1000, scale back to 1.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: matter-server-backup
+  namespace: smarthome
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: matter-server-backup
+  namespace: smarthome
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["matter-server"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  # RBAC cannot limit exec to a Deployment's pods, so this covers the whole namespace.
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["get", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: matter-server-backup
+  namespace: smarthome
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: matter-server-backup
+subjects:
+  - kind: ServiceAccount
+    name: matter-server-backup
+    namespace: smarthome
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: matter-server-backup
+  namespace: smarthome
+spec:
+  schedule: "15 3 * * *"
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          serviceAccountName: matter-server-backup
+          restartPolicy: Never
+          enableServiceLinks: false
+          nodeSelector:
+            kubernetes.io/hostname: macmini
+          securityContext:
+            runAsUser: 0
+          containers:
+            - name: backup
+              image: bitnami/kubectl:latest@sha256:dcd171e373cc4d94003388f7f63aa95a67ec17aef68cdb65f122ee324d72da3f
+              command:
+                - bash
+                - -c
+                - |
+                  set -euo pipefail
+                  out="/backup/matter-server-$(date +%F).tar.gz"
+                  kubectl exec deploy/matter-server -- tar -C /data -czf - . > "$out.part"
+                  tar -tzf "$out.part" > /dev/null
+                  mv "$out.part" "$out"
+                  ls -l "$out"
+                  ls -1t /backup/matter-server-*.tar.gz | tail -n +15 | xargs -r rm -v
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+              resources:
+                requests:
+                  memory: 32Mi
+                  cpu: 10m
+                limits:
+                  memory: 128Mi
+          volumes:
+            - name: backup
+              hostPath:
+                path: /Users/andrii/Library/Mobile Documents/com~apple~CloudDocs/Backups/matter-server
+                type: DirectoryOrCreate

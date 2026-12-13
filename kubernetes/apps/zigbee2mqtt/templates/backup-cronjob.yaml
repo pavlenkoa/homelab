@@ -1,0 +1,62 @@
+# Daily backup of the Zigbee2MQTT data directory (network key, device database,
+# configuration) to iCloud Drive/Backups/zigbee2mqtt. Keeps the 14 newest archives.
+# Restore: scale zigbee2mqtt to 0, extract into its data volume, scale back to 1.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: zigbee2mqtt-backup
+  namespace: {{ .Release.Namespace }}
+spec:
+  schedule: "20 3 * * *"
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          nodeSelector:
+            kubernetes.io/hostname: macmini
+          securityContext:
+            runAsUser: 0
+          containers:
+            - name: backup
+              image: bitnami/kubectl:latest@sha256:dcd171e373cc4d94003388f7f63aa95a67ec17aef68cdb65f122ee324d72da3f
+              command:
+                - bash
+                - -c
+                - |
+                  set -euo pipefail
+                  out="/backup/zigbee2mqtt-$(date +%F).tar.gz"
+                  tar -C /data --exclude=./log -czf "$out.part" .
+                  tar -tzf "$out.part" > /dev/null
+                  mv "$out.part" "$out"
+                  ls -l "$out"
+                  ls -1t /backup/zigbee2mqtt-*.tar.gz | tail -n +15 | xargs -r rm -v
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+                - name: backup
+                  mountPath: /backup
+              resources:
+                requests:
+                  memory: 32Mi
+                  cpu: 10m
+                limits:
+                  memory: 128Mi
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: data-volume-zigbee2mqtt-0
+                readOnly: true
+            - name: backup
+              hostPath:
+                path: /Users/andrii/Library/Mobile Documents/com~apple~CloudDocs/Backups/zigbee2mqtt
+                type: DirectoryOrCreate
