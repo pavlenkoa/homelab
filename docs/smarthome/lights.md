@@ -26,6 +26,14 @@ Home Assistant (ha.pavlenko.io) handles automations. MQTT is the communication l
 | Hallway Light 2 | light.hallway_light_2 | Hallway | Hallway Lights |
 | Hallway Light 3 | light.hallway_light_3 | Hallway | Hallway Lights |
 
+### Matter lights
+
+| Name | HA Entity | Room |
+|------|-----------|------|
+| IKEA VARMBLIXT lamp | light.varmblixt_table_wall_lamp | Living room |
+
+It runs on Thread, so it is not in any Z2M group. The `living_room_ikea_lamp_follow` automation repeats every command sent to Living Room Lights or All Lights on it. When a scene's values change, update that automation too. A plain "turn on" (phone, HA, Apple Home) makes the Hue bulbs come up in their own last state, so after half a second the follower copies the Living Room Lamp's actual color and brightness onto the IKEA lamp instead of guessing.
+
 ### Z2M Groups
 
 | Group Name | ID | Members | MQTT Topic |
@@ -118,12 +126,34 @@ All current automations publish to group topics only. Publishing scene_add/scene
 
 **Removing:** `{"scene_remove": 5}` — removes from the scope implied by the topic (group topic → that group's table, individual topic → group 0).
 
+## Vibe (cube side picks the color for all lights)
+
+The side of the `Cube` facing up sets `input_select.vibe`:
+
+| Cube side | Vibe | Lights |
+|-----------|------|--------|
+| 1 | auto | The normal schedule (white by day, warmer after sunset, red from 23:00) |
+| 2 | daylight | Warm white (about 2500K) at any hour |
+| 3 | red | All red |
+| 4 | purple | All purple |
+| 5 | twilight | Living room: violet and orchid mix; other rooms: warm rose |
+| 6 | sunset | Living room: amber, orange, pink and magenta mix; other rooms: warm amber |
+
+- A vibe stays until the cube goes back to side 1. It survives HA restarts.
+- Flipping recolors only lights that are already on; brightness is kept.
+- Presence, knobs, arrival and time schedules recall the vibe scenes instead of their normal ones. Brightness rules (late-night dim, bedroom blackout) are unchanged. A knob long press still overrides the color until the next recall.
+
+**Scenes:** on each flip to sides 2-6, `vibe_apply` rewrites three scenes on every bulb (`scene_add` on the bulb topic with `group_id`, so each bulb keeps its own color under the same id): 20 = full (hallway 152), 21 = dim 102, 22 = knob toggle, brightness 1 (living room and bedroom only).
+
+**Outside Z2M groups:** `vibe_monitor_light` colors the Monitor Light, `living_room_ikea_lamp_follow` and `vibe_apply` color the IKEA lamp. Colors are defined in `vibe_apply`, `vibe_monitor_light` and the IKEA follower; change all three together.
+
 ## HA Helpers
 
 | Helper | Type | Range | Purpose |
 |--------|------|-------|---------|
 | `input_number.living_room_brightness` | input_number | 0–255 | Tracks living room brightness for knob rotation (avoids stale z2m state) |
 | `input_number.bedroom_brightness` | input_number | 0–255 | Tracks bedroom brightness for knob rotation |
+| `input_select.vibe` | input_select | auto, daylight, red, purple, twilight, sunset | Current vibe, set by the cube |
 
 Defined in `configuration.yaml`. On toggle-on, brightness fades to the helper value (minimum floor of 2). On dim-to-off, helper retains its last value above the threshold so toggle-on restores a meaningful brightness. On rotation-on from off, helper resets to the first step value and climbs from there.
 
@@ -236,7 +266,7 @@ All living room presence rules use `binary_sensor.anyone_home` (template sensor 
 
 Monitor Light (Aqara LED Strip T1 behind the desk monitor) is controlled as a standalone bias light:
 - Power gated by the workstation `tiny` (ping watchdog + PC agent webhook)
-- Color/brightness controlled by the `Cube` (Aqara Cube T1 Pro) — 6 sides = 6 colors, rotate for brightness, shake to toggle
+- Color follows the vibe (see "Vibe" below); the `Cube` (Aqara Cube T1 Pro) rotates for brightness and shakes to toggle
 - Removed from `Living Room Lights` and `All Lights` groups so room automations don't touch it
 
 See [`monitor-light-cube.md`](./monitor-light-cube.md) for the full design.

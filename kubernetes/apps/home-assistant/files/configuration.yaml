@@ -44,6 +44,17 @@ input_number:
     step: 1
     initial: 200
     mode: slider
+input_select:
+  vibe:
+    name: Vibe
+    icon: mdi:palette
+    options:
+      - auto
+      - daylight
+      - red
+      - purple
+      - twilight
+      - sunset
 input_boolean:
   tiny_online:
     name: tiny session active

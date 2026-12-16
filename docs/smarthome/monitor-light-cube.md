@@ -1,5 +1,7 @@
 # Monitor Light + Cube Controller — Design
 
+> **Changed 2026-12-13:** cube flips no longer color only this strip; they set the home-wide vibe. See "Vibe" in [`lights.md`](./lights.md). Rotate and shake work as described here.
+
 Ambient LED strip behind the desk monitor, controlled by:
 - **Power gate:** workstation `tiny` (192.168.88.5) session state — reported to HA by a small agent daemon on the PC. Strip is OFF whenever the agent says the session is inactive (logged out, shut down, suspended, or screen locked).
 - **Color/brightness:** Aqara Cube T1 Pro, repurposed as a dedicated remote for this one light.
