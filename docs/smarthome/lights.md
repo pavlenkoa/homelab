@@ -32,7 +32,7 @@ Home Assistant (ha.pavlenko.io) handles automations. MQTT is the communication l
 |------|-----------|------|
 | IKEA VARMBLIXT lamp | light.varmblixt_table_wall_lamp | Living room |
 
-It runs on Thread, so it is not in any Z2M group. The `living_room_ikea_lamp_follow` automation repeats every command sent to Living Room Lights or All Lights on it. When a scene's values change, update that automation too. A plain "turn on" (phone, HA, Apple Home) makes the Hue bulbs come up in their own last state, so after half a second the follower copies the Living Room Lamp's actual color and brightness onto the IKEA lamp instead of guessing.
+It runs on Thread, so it is not in any Z2M group. The `living_room_ikea_lamp_follow` automation repeats every command sent to Living Room Lights or All Lights on it. When a scene's values change, update that automation too. A plain "turn on" (phone, HA, Apple Home) makes the Hue bulbs come up in their own last state, so the follower waits (up to 3 s) until the Living Room Lamp reports on, then copies the Living Room Lamp's actual color and brightness onto the IKEA lamp instead of guessing.
 
 ### Z2M Groups
 

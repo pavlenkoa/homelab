@@ -928,8 +928,9 @@
     default:
     - if: '{{ p.state | default("") | upper == "ON" and p.brightness is not defined and p.color is not defined and p.color_temp is not defined }}'
       then:
-      - delay:
-          milliseconds: 500
+      - wait_template: '{{ is_state("light.living_room_lamp", "on") }}'
+        timeout: 3
+        continue_on_timeout: true
       - action: light.turn_on
         target:
           entity_id: light.varmblixt_table_wall_lamp
