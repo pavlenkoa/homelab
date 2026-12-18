@@ -139,6 +139,7 @@ The side of the `Cube` facing up sets `input_select.vibe`:
 | 5 | twilight | Living room: violet and orchid mix; other rooms: warm rose |
 | 6 | sunset | Living room: amber, orange, pink and magenta mix; other rooms: warm amber |
 
+- **Apple Home:** six switches (`switch.vibe_auto`, `_daylight`, `_red`, `_purple`, `_twilight`, `_sunset`) mirror the vibe and are exposed through the HomeKit bridge, named Auto Lights, Warm White, Night Red, Purple, Twilight and Sunset. Turning one on selects it and the others show off; turning the active one off goes back to Auto; turning Auto off does nothing. They are template switches in `configuration.yaml` that read and set `input_select.vibe`, so the cube and the phone always agree. Add new vibes in both places.
 - A vibe stays until the cube goes back to side 1. It survives HA restarts.
 - Flipping recolors only lights that are already on; brightness is kept.
 - Presence, knobs, arrival and time schedules recall the vibe scenes instead of their normal ones. Brightness rules (late-night dim, bedroom blackout) are unchanged. A knob long press still overrides the color until the next recall.

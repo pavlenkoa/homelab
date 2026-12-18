@@ -62,6 +62,12 @@ home-assistant:
               - switch.living_room_tp_link_camera_tp_link_c125_privacy
               - switch.camera_night_vision
               - input_boolean.apple_home_presence
+              - switch.vibe_auto
+              - switch.vibe_daylight
+              - switch.vibe_red
+              - switch.vibe_purple
+              - switch.vibe_twilight
+              - switch.vibe_sunset
             exclude_entities:
               - light.living_room_tp_link_camera_floodlight_timed
               - light.living_room_tp_link_camera_tp_link_c125_floodlight_timed

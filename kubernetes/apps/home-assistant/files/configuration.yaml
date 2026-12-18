@@ -15,6 +15,12 @@ homekit:
         - switch.living_room_tp_link_camera_tp_link_c125_privacy
         - switch.camera_night_vision
         - input_boolean.apple_home_presence
+        - switch.vibe_auto
+        - switch.vibe_daylight
+        - switch.vibe_red
+        - switch.vibe_purple
+        - switch.vibe_twilight
+        - switch.vibe_sunset
       exclude_entities:
         - light.living_room_tp_link_camera_floodlight_timed
         - light.living_room_tp_link_camera_tp_link_c125_floodlight_timed
@@ -84,6 +90,102 @@ template:
           action: select.select_option
           target:
             entity_id: select.living_room_tp_link_camera_tp_link_c125_night_vision_switching
+          data:
+            option: auto
+      - name: Auto Lights
+        unique_id: vibe_auto
+        icon: mdi:palette
+        state: "{{ is_state('input_select.vibe', 'auto') }}"
+        turn_on:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: auto
+        turn_off:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: auto
+      - name: Warm White
+        unique_id: vibe_daylight
+        icon: mdi:palette
+        state: "{{ is_state('input_select.vibe', 'daylight') }}"
+        turn_on:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: daylight
+        turn_off:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: auto
+      - name: Night Red
+        unique_id: vibe_red
+        icon: mdi:palette
+        state: "{{ is_state('input_select.vibe', 'red') }}"
+        turn_on:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: red
+        turn_off:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: auto
+      - name: Purple
+        unique_id: vibe_purple
+        icon: mdi:palette
+        state: "{{ is_state('input_select.vibe', 'purple') }}"
+        turn_on:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: purple
+        turn_off:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: auto
+      - name: Twilight
+        unique_id: vibe_twilight
+        icon: mdi:palette
+        state: "{{ is_state('input_select.vibe', 'twilight') }}"
+        turn_on:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: twilight
+        turn_off:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: auto
+      - name: Sunset
+        unique_id: vibe_sunset
+        icon: mdi:palette
+        state: "{{ is_state('input_select.vibe', 'sunset') }}"
+        turn_on:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
+          data:
+            option: sunset
+        turn_off:
+          action: input_select.select_option
+          target:
+            entity_id: input_select.vibe
           data:
             option: auto
 command_line:
