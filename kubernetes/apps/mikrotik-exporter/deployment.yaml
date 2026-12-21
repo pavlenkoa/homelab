@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: mktxp
-          image: ghcr.io/akpw/mktxp:main@sha256:c65a350a25ab8b5c7961383b4dcd576db9af5661cee59ef11fd70d1b878e1b5c
+          image: ghcr.io/akpw/mktxp:main@sha256:2c01482361c487e47744a171cc1a5a78b92cf81b8f6081ef79902481288cf2e6
           ports:
             - containerPort: 49090
               name: metrics
