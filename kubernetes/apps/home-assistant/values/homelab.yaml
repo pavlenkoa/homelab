@@ -68,11 +68,42 @@ home-assistant:
               - switch.vibe_purple
               - switch.vibe_twilight
               - switch.vibe_sunset
+              - button.humidifier_power
+              - button.humidifier_night_mode
+              - button.humidifier_humidity_level
+              - button.humidifier_mist_level
+              - button.humidifier_timer
+              - button.humidifier_light
             exclude_entities:
               - light.living_room_tp_link_camera_floodlight_timed
               - light.living_room_tp_link_camera_tp_link_c125_floodlight_timed
 
       mqtt:
+        button:
+          - name: Humidifier Power
+            unique_id: humidifier_power
+            command_topic: "zigbee2mqtt/0xa4c1387dce28513b/set"
+            payload_press: '{"ir_code_to_send":"JgBRAAABGosSEBIQEhASEBIQEhASEBIREjMSMxIzEjMSMxIzEjMSMxIzEhASMxIQEhASEBIzEhASEBIzEhASMxIzEjMSEBIzEgAE0AABGUUS"}'
+          - name: Humidifier Night Mode
+            unique_id: humidifier_night_mode
+            command_topic: "zigbee2mqtt/0xa4c1387dce28513b/set"
+            payload_press: '{"ir_code_to_send":"JgBZAAABGosSEBIQEhASEBIQEhASEBIQEjMSMxIzEjMSMxIzEjMSMxIzEjMSMxIQEhASEBIzEhASEBIQEhASMxIzEjMSEBIzEgAE0AABGUUSAAuuAAEZRRI="}'
+          - name: Humidifier Humidity Level
+            unique_id: humidifier_humidity_level
+            command_topic: "zigbee2mqtt/0xa4c1387dce28513b/set"
+            payload_press: '{"ir_code_to_send":"JgBJAAABGosSEBIQEhASEBIQEhASEBIQEjMSMxIzEjMSMxIzEjMSMxIzEjMSMxIQEhASEBIQEw8SEBIQEhASMxIzEjQRNRE0Eg=="}'
+          - name: Humidifier Mist Level
+            unique_id: humidifier_mist_level
+            command_topic: "zigbee2mqtt/0xa4c1387dce28513b/set"
+            payload_press: '{"ir_code_to_send":"JgBZAAABGosSEBIQEhASEBIQEhASEBIQEjMSMxIzEjMSMxIzEjMSMxIzEhASEBIzEhASEBIQEhASEBI0ETMSEBIzEjMSMxIzEwAE0QABGUUSAAuwAAEZRRI="}'
+          - name: Humidifier Timer
+            unique_id: humidifier_timer
+            command_topic: "zigbee2mqtt/0xa4c1387dce28513b/set"
+            payload_press: '{"ir_code_to_send":"JgBhAAABGosSEBIQEhASEBIQEhASEBIQEjMSMxIzEjMSMxIzEjMSMxIQEhASMxIzEhASEBIQEhASMxIzEhASEBIzEjMSMxIzEgAE1gABGUUSAAu0AAEZRRIAC7MAARlFEg=="}'
+          - name: Humidifier Light
+            unique_id: humidifier_light
+            command_topic: "zigbee2mqtt/0xa4c1387dce28513b/set"
+            payload_press: '{"ir_code_to_send":"JgBhAAABGosSEBIQEhASEBIQEhASERIQEjMSMxIzEjMSMxIzEjMSMxIQEjMSMxIzEjMSEBIzEhASMxIQEhASEBIQEjMSEBIzEgAE0gABGUUSAAuwAAEZRRIAC7EAARlGEg=="}'
 
       prometheus:
 
