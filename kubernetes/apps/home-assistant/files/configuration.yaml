@@ -90,6 +90,10 @@ input_select:
 input_boolean:
   tiny_online:
     name: tiny session active
+  bedroom_dim_up:
+    name: Bedroom next hold brightens
+  living_room_dim_up:
+    name: Living Room next hold brightens
   apple_home_presence:
     name: Apple Home Presence
     icon: mdi:home-account
