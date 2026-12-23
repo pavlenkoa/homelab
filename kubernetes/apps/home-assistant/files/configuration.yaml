@@ -22,11 +22,6 @@ homekit:
         - switch.vibe_twilight
         - switch.vibe_sunset
         - button.humidifier_power
-        - button.humidifier_night_mode
-        - button.humidifier_humidity_level
-        - button.humidifier_mist_level
-        - button.humidifier_timer
-        - button.humidifier_light
       exclude_entities:
         - light.living_room_tp_link_camera_floodlight_timed
         - light.living_room_tp_link_camera_tp_link_c125_floodlight_timed
