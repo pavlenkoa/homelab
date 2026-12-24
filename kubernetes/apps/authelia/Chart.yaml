@@ -5,6 +5,7 @@ description: "Wrapper chart for Authelia with homelab secret management"
 appVersion: "4.39.20"
 
 dependencies:
+# Schema validation is skipped for this chart, see authelia in app-of-apps/values.yaml
 - name: authelia
   version: "0.11.23"
   repository: "https://charts.authelia.com"
