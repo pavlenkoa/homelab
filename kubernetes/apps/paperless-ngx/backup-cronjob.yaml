@@ -29,7 +29,9 @@ spec:
                 - -c
                 - |
                   set -e
-                  document_exporter ../export --zip --zip-name "paperless-$(date +%F)" --no-progress-bar
+                  # Not the `document_exporter` wrapper: it needs the image's s6 init, which
+                  # overriding `command` skips.
+                  python3 manage.py document_exporter ../export --zip --zip-name "paperless-$(date +%F)" --no-progress-bar
                   ls -1t /usr/src/paperless/export/paperless-*.zip | tail -n +8 | xargs -r rm -v
               env:
                 - name: PAPERLESS_REDIS

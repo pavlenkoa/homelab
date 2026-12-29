@@ -19,6 +19,12 @@ spec:
       containers:
         - name: soju
           image: ghcr.io/pavlenkoa/soju:latest@sha256:978b3b3e40d7116ab00f1cf4f9e0484dbcde561dd8ae67d10c1f8bedd1fc0d33
+          # The admin socket lives in an emptyDir, which survives container restarts.
+          # Remove a leftover one, or soju fails with "address already in use".
+          command:
+            - /bin/sh
+            - -c
+            - rm -f /var/run/soju/admin.sock && exec /usr/local/bin/soju -config /etc/soju/soju.cfg
           ports:
             - containerPort: 8080
               name: soju-ws
@@ -42,7 +48,7 @@ spec:
                   - |
                     set -e
                     for i in $(seq 1 30); do
-                      [ -S /var/run/soju/admin.sock ] && break
+                      sojuctl -config /etc/soju/soju.cfg user status >/dev/null 2>&1 && break
                       sleep 1
                     done
                     if ! sojuctl -config /etc/soju/soju.cfg user status | grep -qE "^${SOJU_ADMIN_USER}( |:)"; then
