@@ -53,6 +53,9 @@ spec:
             value: {{ .value | quote }}
           {{- end }}
         {{- end }}
+        {{- if ($app.helm).skipSchemaValidation }}
+        skipSchemaValidation: true
+        {{- end }}
     - repoURL: {{ $root.Values.repository.url }}
       targetRevision: {{ $root.Values.repository.targetRevision }}
       ref: values
@@ -79,7 +82,7 @@ spec:
 {{- else }}
     {{- $localDefault := printf "values/%s.yaml" $envName -}}
     {{- $valueFiles := include "app-of-apps.helmValueFiles" (list (($app.helm).valueFiles) $localDefault "") -}}
-    {{- if or $valueFiles ($app.helm).values ($app.helm).parameters }}
+    {{- if or $valueFiles ($app.helm).values ($app.helm).parameters ($app.helm).skipSchemaValidation }}
     helm:
       {{- if $valueFiles }}
       valueFiles:
@@ -95,6 +98,9 @@ spec:
         - name: {{ .name }}
           value: {{ .value | quote }}
         {{- end }}
+      {{- end }}
+      {{- if ($app.helm).skipSchemaValidation }}
+      skipSchemaValidation: true
       {{- end }}
     {{- end }}
 {{- end }}

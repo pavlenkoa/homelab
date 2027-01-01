@@ -51,9 +51,19 @@ jobs:
           dirs=$(echo "$dirs" | tr ' ' '\n' | sort -u | tr '\n' ' ')
           echo "Changed charts: $dirs"
 
+          # Charts whose ArgoCD Application skips values schema validation
+          skip_schema=$(yq -r '.parents[].children[] | select(.helm.skipSchemaValidation == true) | .name' \
+            kubernetes/app-of-apps/values.yaml)
+
           failed=()
           for dir in $dirs; do
             chart=$(basename "$dir")
+
+            schema_flag=""
+            if grep -qx "$chart" <<< "$skip_schema"; then
+              echo "::notice::$chart — skipping values schema validation"
+              schema_flag="--skip-schema-validation"
+            fi
 
             # Skip library charts — they can't be templated standalone
             if grep -q '^type: library' "$dir/Chart.yaml"; then
@@ -72,7 +82,7 @@ jobs:
             fi
 
             echo "::group::$chart — lint"
-            if ! helm lint "$dir"; then
+            if ! helm lint "$dir" $schema_flag; then
               failed+=("$chart:lint")
             fi
             echo "::endgroup::"
@@ -96,7 +106,7 @@ jobs:
               fi
 
               echo "::group::$chart — template$suffix"
-              if ! helm template "$dir" $va; then
+              if ! helm template "$dir" $va $schema_flag; then
                 failed+=("$chart:template$suffix")
               fi
               echo "::endgroup::"
